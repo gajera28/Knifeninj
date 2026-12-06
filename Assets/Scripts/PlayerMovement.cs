@@ -98,12 +98,28 @@ public class PlayerMovement : MonoBehaviour
         else
             coyoteCounter -= Time.deltaTime;
 
-        if (jumpAction != null && jumpAction.WasPressedThisFrame())
-            jumpBufferCounter = jumpBufferTime;
-        else
-            jumpBufferCounter -= Time.deltaTime;
+        bool locked = health != null && health.IsRespawning;
 
-        if (jumpAction != null && jumpAction.WasReleasedThisFrame())
+        if (jumpAction != null && jumpAction.WasPressedThisFrame())
+        {
+            // A press while respawning is dropped, not buffered, so it can't
+            // carry over and make the player jump right after coming back.
+            if (locked)
+            {
+                jumpBufferCounter = 0f;
+                health.LogRespawn("Jump pressed while locked - ignored");
+            }
+            else
+            {
+                jumpBufferCounter = jumpBufferTime;
+            }
+        }
+        else
+        {
+            jumpBufferCounter -= Time.deltaTime;
+        }
+
+        if (jumpAction != null && jumpAction.WasReleasedThisFrame() && !locked)
             jumpCutQueued = true;
 
         if (animator != null)

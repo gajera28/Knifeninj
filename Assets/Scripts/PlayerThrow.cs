@@ -83,7 +83,10 @@ public class PlayerThrow : MonoBehaviour
     {
         // No throwing while respawning or once the level is finished.
         if (health != null && health.IsRespawning)
+        {
+            health.LogRespawn("Throw pressed while locked - ignored");
             return;
+        }
 
         if (Level1GameManager.Instance != null &&
             Level1GameManager.Instance.LevelComplete)
