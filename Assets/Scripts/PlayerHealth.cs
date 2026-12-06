@@ -6,6 +6,11 @@ public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 3;
     public float knockbackDuration = 0.25f;
+
+    [Header("Debug")]
+    [Tooltip("Temporary: log to the Console when the respawn input lock turns on/off and when input is ignored while locked.")]
+    public bool debugRespawnLog = true;
+
     public int CurrentHealth { get; private set; }
     public bool IsRespawning => respawning;
 
@@ -28,6 +33,13 @@ public class PlayerHealth : MonoBehaviour
     public void SetCheckpoint(Vector3 position)
     {
         respawnPosition = position;
+    }
+
+    // Temporary debug output for checking the respawn input lock.
+    public void LogRespawn(string message)
+    {
+        if (debugRespawnLog)
+            Debug.Log("[Respawn] " + message + " (t=" + Time.time.ToString("F2") + ")");
     }
 
     public void TakeDamage(int amount, Vector2 source)
@@ -85,6 +97,7 @@ public class PlayerHealth : MonoBehaviour
     {
         respawning = true;
         invulnerable = true;
+        LogRespawn("Input LOCKED");
 
         Level1GameManager.Instance?.HUD?.ShowMessage(
             "The shadows take you... respawning",
@@ -102,5 +115,6 @@ public class PlayerHealth : MonoBehaviour
 
         invulnerable = false;
         respawning = false;
+        LogRespawn("Input UNLOCKED");
     }
 }
