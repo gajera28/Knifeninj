@@ -76,8 +76,37 @@ Every lock lasted exactly 0.80 s (0.45 s before moving the player + 0.35 s after
 | No carry-over jump right after respawning | Pass |
 | Jump and throw work right after "Input UNLOCKED" | Pass |
 | Holding Space reaches the higher platforms | Pass |
-| Throw pressed during respawn is ignored | Not captured: no F press landed inside a 0.8 s lock window, so no "Throw ... ignored" line was logged. Needs one more try. |
+| Throw pressed during respawn is ignored | Pass (second run below: 14 F presses during 2 locks, all ignored) |
 | Full run to the win screen | Pass |
+
+### Second run: throw during respawn
+
+In the first run no F press landed inside a lock window, so the throw check was
+repeated: tapped F rapidly from just before dying until the player reappeared.
+
+```
+[Respawn] Input LOCKED (t=5.90)
+[Respawn] Throw pressed while locked - ignored (t=5.99)
+[Respawn] Throw pressed while locked - ignored (t=6.09)
+[Respawn] Throw pressed while locked - ignored (t=6.19)
+[Respawn] Throw pressed while locked - ignored (t=6.31)
+[Respawn] Throw pressed while locked - ignored (t=6.40)
+[Respawn] Throw pressed while locked - ignored (t=6.50)
+[Respawn] Throw pressed while locked - ignored (t=6.61)
+[Respawn] Input UNLOCKED (t=6.70)
+[Respawn] Input LOCKED (t=15.68)
+[Respawn] Throw pressed while locked - ignored (t=15.74)
+[Respawn] Throw pressed while locked - ignored (t=15.86)
+[Respawn] Throw pressed while locked - ignored (t=15.97)
+[Respawn] Throw pressed while locked - ignored (t=16.10)
+[Respawn] Throw pressed while locked - ignored (t=16.22)
+[Respawn] Throw pressed while locked - ignored (t=16.31)
+[Respawn] Throw pressed while locked - ignored (t=16.46)
+[Respawn] Input UNLOCKED (t=16.48)
+```
+
+Both locks again lasted 0.80 s, and every throw press inside them was ignored.
+Holding F only counts as one press, so the key has to be tapped repeatedly to test this.
 
 ### Things that still feel off (feedback, not bugs)
 
