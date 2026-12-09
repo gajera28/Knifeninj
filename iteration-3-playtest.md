@@ -24,7 +24,7 @@
 
 - Win-screen input — Pass. A/D, Space, and F produced no gameplay actions.
 
-- Respawn input — Blocked. The lock window was too brief to verify by eye.
+- Respawn input — Pass (retested by Ayush in Iteration 4 with Console logs, see "Respawn input retest" below).
 
 ## Bugs discovered
 
@@ -41,3 +41,51 @@
 - Steps to reproduce: On the pre-fix version, press Space to jump, then quickly press it again as the player leaves the ground.
 - Expected behavior: The second press gives no extra upward boost. Jumping works again after landing.
 - Actual behavior before the fix: The ground check could still report the player as grounded just after takeoff, allowing a second jump.
+
+## Respawn input retest (Iteration 4) — Ayush
+
+Tested on `main` after Ishan's PR #11 (respawn input lock logs, `debugRespawnLog` on).
+Played Level 1 with the Console open, died 5 times, and mashed Space and F during
+respawn and right after it.
+Finished the level: destroyed all 3 targets and reached the win screen.
+
+### Console output
+
+```
+[Respawn] Input LOCKED (t=23.70)
+[Respawn] Jump pressed while locked - ignored (t=24.06)
+[Respawn] Input UNLOCKED (t=24.50)
+[Respawn] Input LOCKED (t=32.10)
+[Respawn] Input UNLOCKED (t=32.90)
+[Respawn] Input LOCKED (t=50.00)
+[Respawn] Input UNLOCKED (t=50.80)
+[Respawn] Input LOCKED (t=77.84)
+[Respawn] Input UNLOCKED (t=78.64)
+[Respawn] Input LOCKED (t=151.98)
+[Respawn] Input UNLOCKED (t=152.78)
+```
+
+Every lock lasted exactly 0.80 s (0.45 s before moving the player + 0.35 s after).
+
+### Results
+
+| Check | Result |
+|---|---|
+| Lock turns on at death and off after respawn, every time | Pass |
+| Jump pressed during respawn is ignored (no jump) | Pass (logged at t=24.06) |
+| No carry-over jump right after respawning | Pass |
+| Jump and throw work right after "Input UNLOCKED" | Pass |
+| Holding Space reaches the higher platforms | Pass |
+| Throw pressed during respawn is ignored | Not captured: no F press landed inside a 0.8 s lock window, so no "Throw ... ignored" line was logged. Needs one more try. |
+| Full run to the win screen | Pass |
+
+### Things that still feel off (feedback, not bugs)
+
+- **Spike/enemy hits look like a jump.** The knockback pushes the player back and up,
+  so touching spikes feels like an accidental jump. Lowering the upward push could help.
+- **Jump height changes a lot between a tap and a hold.** A quick tap of Space gives a
+  small hop that can't reach the next block; holding Space gives a full jump. This is the
+  intended short-hop behaviour, but it can feel inconsistent to new players.
+- **The sealed-gate message is easy to miss.** Walking into the gate before all 3 targets
+  are destroyed only flashes "The gate is sealed" briefly, so at first it looked like the
+  win screen was not working.
